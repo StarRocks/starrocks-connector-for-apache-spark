@@ -38,6 +38,13 @@ class StarRocksRuntimeFilterSuite {
   }
 
   @Test
+  def testScanImplementsRuntimeV2FilteringWhenSparkHasIt(): Unit = {
+    // Looked up by name: the interface is missing from Spark 3.3, which shares these tests.
+    scala.util.Try(Class.forName("org.apache.spark.sql.connector.read.SupportsRuntimeV2Filtering"))
+      .foreach(iface => assertTrue(iface.isAssignableFrom(classOf[StarRocksScan])))
+  }
+
+  @Test
   def testFilterAttributesMatchesReadSchema(): Unit = {
     val scan = newScan(new PropertiesSettings())
     val names = scan.filterAttributes().map(_.fieldNames().mkString(".")).toSeq

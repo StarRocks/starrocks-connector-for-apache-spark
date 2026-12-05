@@ -81,6 +81,8 @@
         <!-- 1.21.4 is the first 1.x release that works with Docker Engine 29, which rejects the API 1.32 of earlier releases -->
         <testcontainers.version>1.21.4</testcontainers.version>
         <surefire.argLine></surefire.argLine>
+        <!-- Sources that only compile against some Spark versions, under src/main/${spark.compat.source}/scala -->
+        <spark.compat.source>spark-3.4-plus</spark.compat.source>
     </properties>
 
     <profiles>
@@ -138,6 +140,7 @@
                 <env.STARROCKS_SCALA_VERSION>2.12</env.STARROCKS_SCALA_VERSION>
                 <env.STARROCKS_SPARK_VERSION>3.2.4</env.STARROCKS_SPARK_VERSION>
                 <env.SPARK_FEATURE_VERSION>3.2</env.SPARK_FEATURE_VERSION>
+                <spark.compat.source>spark-3.3</spark.compat.source>
                 <fasterxml.version>2.12.0</fasterxml.version>
                 <slf4j.version>1.7.32</slf4j.version>
                 <log4j.version>2.17.2</log4j.version>
@@ -165,6 +168,7 @@
                 <env.STARROCKS_SCALA_VERSION>2.12</env.STARROCKS_SCALA_VERSION>
                 <env.STARROCKS_SPARK_VERSION>3.3.2</env.STARROCKS_SPARK_VERSION>
                 <env.SPARK_FEATURE_VERSION>3.3</env.SPARK_FEATURE_VERSION>
+                <spark.compat.source>spark-3.3</spark.compat.source>
                 <fasterxml.version>2.13.0</fasterxml.version>
                 <slf4j.version>1.7.32</slf4j.version>
                 <log4j.version>2.17.2</log4j.version>
@@ -582,6 +586,25 @@
                         <goals>
                             <goal>compile</goal>
                         </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>3.6.0</version>
+                <executions>
+                    <execution>
+                        <id>add-spark-compat-source</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>${basedir}/src/main/${spark.compat.source}/scala</source>
+                            </sources>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>

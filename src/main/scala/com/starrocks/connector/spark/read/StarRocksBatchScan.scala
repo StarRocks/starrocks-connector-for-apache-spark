@@ -124,7 +124,7 @@ object StarRocksScanBuilder {
 
 /**
  * StarRocksScan can be filtered at runtime by Spark's dynamic pruning (SupportsRuntimeV2Filtering,
- * honored by Spark 4).
+ * mixed in through [[RuntimeFilteringSupport]] on Spark 3.4 and later).
  *
  * Spark calls [[filter]] once the build side of an equi-join completes and re-runs
  * [[planInputPartitions]]. The compiled runtime predicate is written back into the same
@@ -140,7 +140,7 @@ class StarRocksScan(tableName: String,
                     config: Settings) extends Scan
   with Batch
   with SupportsReportPartitioning
-  with SupportsRuntimeV2Filtering
+  with RuntimeFilteringSupport
   with SupportsReportStatistics
   with PartitionReaderFactory {
 
@@ -171,10 +171,10 @@ class StarRocksScan(tableName: String,
       runtime
   }
 
-  override def filterAttributes(): Array[NamedReference] =
+  def filterAttributes(): Array[NamedReference] =
     schema.fields.map(f => StarRocksFieldReference(f.name): NamedReference)
 
-  override def filter(predicates: Array[Predicate]): Unit = {
+  def filter(predicates: Array[Predicate]): Unit = {
     // The supplied predicates are ANDed together. An IN list at or above
     // starrocks.filter.query.in.max.count stays in Spark: the same cap the v1 read path uses
     // so a high-cardinality build side cannot turn into a multi-megabyte _query_plan request.
