@@ -80,7 +80,7 @@ public final class InferSchema {
                 String lowerCaseName = fieldName.toLowerCase(Locale.ROOT);
                 StructField custom = customTypes.get(lowerCaseName);
                 if (custom != null) {
-                    fields.add(custom);
+                    fields.add(withDefaultComment(custom, field.getComment()));
                     unmatchedOverrides.remove(lowerCaseName);
                     continue;
                 }
@@ -111,8 +111,15 @@ public final class InferSchema {
 
     static StructField inferStructField(StarRocksField field) {
         DataType dataType = inferDataType(field);
+        StructField inferred = new StructField(field.getName(), dataType, true, Metadata.empty());
+        return withDefaultComment(inferred, field.getComment());
+    }
 
-        return new StructField(field.getName(), dataType, true, Metadata.empty());
+    private static StructField withDefaultComment(StructField field, String comment) {
+        if (comment == null || comment.isEmpty() || field.getComment().isDefined()) {
+            return field;
+        }
+        return field.withComment(comment);
     }
 
     static DataType inferDataType(StarRocksField field) {

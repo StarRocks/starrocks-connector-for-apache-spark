@@ -90,6 +90,13 @@ public class CatalogTest extends BypassModeTestBase {
                                 .map(row -> Objects.toString(row.getAs("tableName")))
                                 .sorted(String::compareTo).toArray(String[]::new));
             }
+
+            String table = String.format("starrocks.%s.%s", DB_NAME, TB_DUPLICATE_KEY);
+            Row eventTime = spark.sql("DESC " + table).where("col_name = 'event_time'").first();
+            assertEquals("timestamp of event", eventTime.getAs("comment"));
+
+            String ddl = spark.sql("SHOW CREATE TABLE " + table).first().getString(0);
+            assertTrue(ddl.contains("COMMENT 'timestamp of event'"), ddl);
         });
     }
 
