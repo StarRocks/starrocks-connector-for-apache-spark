@@ -22,6 +22,7 @@ package com.starrocks.connector.spark.read
 import com.starrocks.connector.spark.cfg.ConfigurationOptions.{STARROCKS_FILTER_QUERY, STARROCKS_READ_FIELD}
 import com.starrocks.connector.spark.cfg.Settings
 import com.starrocks.connector.spark.rest.RestService
+import com.starrocks.connector.spark.sql.DialectUtils
 import com.starrocks.connector.spark.sql.schema.StarRocksSchema
 import org.apache.spark.sql.catalyst.InternalRow
 import org.apache.spark.sql.connector.expressions.filter._
@@ -51,8 +52,8 @@ class StarRocksScanBuilder(tableName: String,
     val requiredCols = requiredSchema.map(_.name)
     this.readSchema = StructType(readSchema.filter(field => requiredCols.contains(field.name)))
 
-    // pass read column to BE
-    config.setProperty(STARROCKS_READ_FIELD, readSchema.fieldNames.mkString(","))
+    // pass read column to BE, quoted because a column name may be a keyword
+    config.setProperty(STARROCKS_READ_FIELD, readSchema.fieldNames.map(DialectUtils.quote).mkString(","))
   }
 
   private var supportedPredicates = Array.empty[Predicate]
